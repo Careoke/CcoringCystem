@@ -5,8 +5,8 @@
 #define DR_MP3_IMPLEMENTATION
 #include "../headers/dr_mp3.h"
 
-#define ORG_AUDIO "out/music.mp3"
-#define INPUT_AUDIO "out/test.mp3"
+#define ORG_AUDIO "out/2t.mp3"
+#define INPUT_AUDIO "out/2test2.mp3"
 
 #define BUFFER_SZ 4096
 #define HOP_SZ 441
@@ -110,28 +110,23 @@ int main()
     size_t maxFrames = minSamp / HOP_SZ;
     float *orgPitchs = malloc(maxFrames * sizeof(float));
     float *inpPitchs = malloc(maxFrames * sizeof(float));
+    float *orgRMS = malloc(maxFrames * sizeof(float));
+    float *inpRMS = malloc(maxFrames * sizeof(float));
     int validFrames = 0;
 
     for (drmp3_uint64 pos = 0; pos + BUFFER_SZ < minSamp; pos += HOP_SZ)
     {
-        float rms = 0.0f;
+        float tmp_org_rms = 0.0f;
+        float tmp_inp_rms = 0.0f;
         for (int i = 0; i < BUFFER_SZ; i++)
         {
-            float s = Org__audioData[pos + i] / 32768.0f;
-            rms += s * s;
+            float s1 = Org__audioData[pos + i] / 32768.0f;
+            float s2 = Input__audioData[pos + i] / 32768.0f;
+            tmp_org_rms += s1 * s1;
+            tmp_inp_rms += s2 * s2;
         }
-        rms = sqrtf(rms / BUFFER_SZ);
-        if (rms < 0.01f)
-            continue;
-        rms = 0.0f;
-        for (int i = 0; i < BUFFER_SZ; i++)
-        {
-            float s = Input__audioData[pos + i] / 32768.0f;
-            rms += s * s;
-        }
-        rms = sqrtf(rms / BUFFER_SZ);
-        if (rms < 0.01f)
-            continue;
+        tmp_org_rms = sqrtf(tmp_org_rms / BUFFER_SZ);
+        tmp_inp_rms = sqrtf(tmp_inp_rms / BUFFER_SZ);
 
         pitch_org = Yin_getPitch(&yin_org, Org__audioData + pos);
         pitch_inp = Yin_getPitch(&yin_inp, Input__audioData + pos);
@@ -151,6 +146,9 @@ int main()
 
         orgPitchs[validFrames] = pitch_org;
         inpPitchs[validFrames] = pitch_inp;
+        orgRMS[validFrames] = tmp_org_rms;
+        inpRMS[validFrames] = tmp_inp_rms;
+
         validFrames++;
 
         frame_error = fabsf(1200.0f * log2f(pitch_inp / pitch_org)); // in cents
@@ -197,6 +195,20 @@ int main()
         alignedError += bestError;
     }
 
+    int missedFrames = 0;
+    int singingFrames = 0;
+    for (int i = 0; i < validFrames; i++)
+    {
+        if (orgRMS[i] > 0.02f)
+        {
+            singingFrames++;
+            if (inpRMS[i] < orgRMS[i] * 0.3f)
+                missedFrames++;
+        }
+    }
+
+    float silenceRatio = (float)missedFrames / singingFrames;
+
     if (total_frames > 0)
     {
         float avgRawError = total_error / total_frames;
@@ -206,10 +218,11 @@ int main()
         float timingDiff = avgRawError - avgAlignedError;
         float timingScore = 100.0f * expf(-timingDiff / 150.0f);
 
-        float final_score = pitchScore * 0.7f + timingScore * 0.3f;
+        float final_score = pitchScore * 0.7f + timingScore * 0.3f - silenceRatio * 40.0f;
 
         printf("Total Processed Frames: %llu\n", total_frames);
         printf("Average error: %.2f cents\n", avgRawError);
+        printf("Average silence ratio: %.2f\n", silenceRatio);
         printf("Average aligned error: %.2f cents\n", avgAlignedError);
         printf("Final Singing Score: %.2f\n", final_score);
     }
@@ -218,6 +231,8 @@ int main()
     free(Input__audioData);
     free(orgPitchs);
     free(inpPitchs);
+    free(orgRMS);
+    free(inpRMS);
     drmp3_free(tmpOrg__audioData, NULL);
     drmp3_free(tmpInput__audioData, NULL);
 
