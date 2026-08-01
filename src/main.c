@@ -8,7 +8,7 @@
 #define ORG_AUDIO "out/2t.mp3"
 #define INPUT_AUDIO "out/2test2.mp3"
 
-#define BUFFER_SZ 4096
+#define BUFFER_SZ 2048
 #define HOP_SZ 441
 
 float CorrectPitch(float original, float input)
@@ -116,17 +116,6 @@ int main()
 
     for (drmp3_uint64 pos = 0; pos + BUFFER_SZ < minSamp; pos += HOP_SZ)
     {
-        float tmp_org_rms = 0.0f;
-        float tmp_inp_rms = 0.0f;
-        for (int i = 0; i < BUFFER_SZ; i++)
-        {
-            float s1 = Org__audioData[pos + i] / 32768.0f;
-            float s2 = Input__audioData[pos + i] / 32768.0f;
-            tmp_org_rms += s1 * s1;
-            tmp_inp_rms += s2 * s2;
-        }
-        tmp_org_rms = sqrtf(tmp_org_rms / BUFFER_SZ);
-        tmp_inp_rms = sqrtf(tmp_inp_rms / BUFFER_SZ);
 
         pitch_org = Yin_getPitch(&yin_org, Org__audioData + pos);
         pitch_inp = Yin_getPitch(&yin_inp, Input__audioData + pos);
@@ -143,6 +132,18 @@ int main()
 
         if (pitch_inp < 60 || pitch_inp > 1200)
             continue;
+
+        float tmp_org_rms = 0.0f;
+        float tmp_inp_rms = 0.0f;
+        for (int i = 0; i < BUFFER_SZ; i++)
+        {
+            float s1 = Org__audioData[pos + i] / 32768.0f;
+            float s2 = Input__audioData[pos + i] / 32768.0f;
+            tmp_org_rms += s1 * s1;
+            tmp_inp_rms += s2 * s2;
+        }
+        tmp_org_rms = sqrtf(tmp_org_rms / BUFFER_SZ);
+        tmp_inp_rms = sqrtf(tmp_inp_rms / BUFFER_SZ);
 
         orgPitchs[validFrames] = pitch_org;
         inpPitchs[validFrames] = pitch_inp;
