@@ -1,6 +1,6 @@
 #include <stdint.h> /* For standard interger types (int16_t) */
 #include <stdlib.h> /* For call to malloc */
-#include "Yin.h"
+#include "../headers/Yin.h"
 
 /* ------------------------------------------------------------------------------------------
 --------------------------------------------------------------------------- PRIVATE FUNCTIONS
@@ -225,6 +225,5 @@ float Yin_getPitch(Yin *yin, int16_t* buffer){
 float Yin_getProbability(Yin *yin){
 	return yin->probability;
 }
-
 
 
