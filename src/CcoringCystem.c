@@ -24,7 +24,7 @@ float CorrectPitch(float original, float input)
 
     p = input;
 
-    while (1)
+    for (;;)
     {
         float next = p * 2.0f;
         float err = fabsf(1200.0f * log2f(next / original));
