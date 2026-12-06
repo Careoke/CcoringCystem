@@ -134,12 +134,12 @@ Score CalculateScore(char *OrginalAudio, char *InputAudio)
     if (conf1.channels == 1)
         memcpy(Org__audioData, tmpOrg__audioData, Org__totalSamples * sizeof(int16_t));
     else
-        ConvertStereoToMono(Org__audioData, tmpOrg__audioData, Org__totalSamples);
+        Monofier(Org__audioData, tmpOrg__audioData, Org__totalSamples);
 
     if (conf2.channels == 1)
         memcpy(Input__audioData, tmpInput__audioData, Input__totalSamples * sizeof(int16_t));
     else
-        ConvertStereoToMono(Input__audioData, tmpInput__audioData, Input__totalSamples);
+        Monofier(Input__audioData, tmpInput__audioData, Input__totalSamples);
 
     drmp3_uint64 minSamp;
     if (Org__totalSamples < Input__totalSamples) // take the smallest sample so we don't overflow
