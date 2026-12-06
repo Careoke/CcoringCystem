@@ -73,7 +73,7 @@ float ScoreFrameError(float frame_error)
     return 0.0f;
 }
 
-float CalculateAlignedError(float *InputPitch, float *OutPutPitch, int validFrames)
+float CalculateAlignedError(const float *InputPitch, const float *OutPutPitch, int validFrames)
 {
     float Error = 0.0f;
     for (int i = 0; i < validFrames; i++)
@@ -95,7 +95,7 @@ float CalculateAlignedError(float *InputPitch, float *OutPutPitch, int validFram
     return Error;
 }
 
-Score CalculateScore(char *OrginalAudio, char *InputAudio)
+Score CalculateScore(const char *OrginalAudio, const char *InputAudio)
 {
     Score score = {0};
     drmp3_config conf1;

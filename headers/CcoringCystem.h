@@ -90,7 +90,7 @@ float ScoreFrameError(float frame_error);
  *
  *  @return The total aligned pitch error in cents.
  */
-float CalculateAlignedError(float *InputPitch, float *OutPutPitch, int validFrames);
+float CalculateAlignedError(const float *InputPitch, const float *OutPutPitch, int validFrames);
 /**
  * @brief Calculates the score of how simillar two songs are
  *
@@ -100,6 +100,6 @@ float CalculateAlignedError(float *InputPitch, float *OutPutPitch, int validFram
  *
  * @return The total score in `Score`
  */
-Score CalculateScore(char *OrginalAudio, char *InputAudio);
+Score CalculateScore(const char *OrginalAudio, const char *InputAudio);
 
 #endif // !CCORINGCYSTEM_H
